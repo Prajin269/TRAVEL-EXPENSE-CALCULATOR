@@ -6,9 +6,11 @@ import os
 from datetime import date
 from typing import Any
 
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, redirect, render_template, request, send_from_directory, url_for
 
 import database as db
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def format_inr(value: float | int | None) -> str:
@@ -170,12 +172,28 @@ def _validate_expense_form(form: dict[str, Any], db_path: str | None = None) -> 
     }, []
 
 
-def create_app(db_path: str | None = None) -> Flask:
+def create_app(db_path: str | None = None, base_dir: str | None = None) -> Flask:
     """Create and configure the Flask application."""
-    app = Flask(__name__)
+    app_root = base_dir or BASE_DIR
+    template_dir = os.path.join(app_root, "templates")
+    static_dir = os.path.join(app_root, "static")
+    use_root_templates = not os.path.isdir(template_dir)
+    use_root_static = not os.path.isdir(static_dir)
+
+    app = Flask(
+        __name__,
+        template_folder=app_root if use_root_templates else template_dir,
+        static_folder=static_dir,
+    )
     app.secret_key = os.environ.get("FLASK_SECRET_KEY", "travel-expense-calculator-dev-key")
     if db_path:
         app.config["DB_PATH"] = db_path
+
+    if use_root_static:
+        @app.route("/static/css/style.css")
+        def root_stylesheet() -> Any:
+            """Serve style.css from project root when static/ folder is absent."""
+            return send_from_directory(app_root, "style.css")
 
     def current_db() -> str | None:
         return app.config.get("DB_PATH")
