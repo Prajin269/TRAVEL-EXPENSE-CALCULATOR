@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% from "_icons.html" import category_icon, payment_icon %}
+{% block title %}Dashboard — TRAVEL EXPENSE CALCULATOR{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Travel Expense Dashboard</h1>
+      <p class="page-subtitle">Real-time overview of your travel budgets, category spending, and trip balances.</p>
+    </div>
+    <div class="header-actions">
+      {% if summary.trip_count == 0 %}
+        <form method="post" action="{{ url_for('seed_demo') }}">
+          <input type="hidden" name="next" value="{{ url_for('dashboard') }}">
+          <button type="submit" class="btn btn-outline">Load Sample Trips</button>
+        </form>
+      {% endif %}
+      <a href="{{ url_for('manage_trips') }}" class="btn btn-outline">Manage Trips</a>
+      <a href="{{ url_for('add_expense') }}" class="btn btn-primary">+ Add Expense</a>
+    </div>
+  </div>
+
+  {% if summary.is_over_budget %}
+    <div class="alert alert-danger" style="margin-bottom: 1.35rem;" role="alert">
+      <span class="alert-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+      </span>
+      <div class="alert-body">
+        <strong>Overall Budget Exceeded!</strong>
+        Your total travel expenses exceed your combined travel budget by <strong>{{ summary.over_amount | inr }}</strong>. Review trip budgets or trim upcoming costs.
+      </div>
+    </div>
+  {% elif summary.over_budget_trips %}
+    <div class="alert alert-warning" style="margin-bottom: 1.35rem;" role="alert">
+      <span class="alert-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+      </span>
+      <div class="alert-body">
+        <strong>Trip Budget Warning:</strong>
+        {{ summary.over_budget_trips | length }} trip(s) exceeded their allocated budget:
+        {% for t in summary.over_budget_trips %}
+          <a href="{{ url_for('trip_detail', trip_id=t.id) }}" style="text-decoration: underline; font-weight: 700;">{{ t.name }}</a> (over by {{ t.over_amount | inr }}){% if not loop.last %}, {% endif %}
+        {% endfor %}.
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- 4 Summary KPI Cards -->
+  <section class="kpi-grid" aria-label="Summary cards">
+    <article class="card card-hover kpi-card kpi-card--navy">
+      <div class="kpi-top">
+        <span class="kpi-label">Total Travel Budget</span>
+        <span class="kpi-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value num">{{ summary.total_budget | inr }}</div>
+      <div class="kpi-meta">Across {{ summary.trip_count }} planned trip(s)</div>
+    </article>
+
+    <article class="card card-hover kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Total Expenses</span>
+        <span class="kpi-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value num">{{ summary.total_expenses | inr }}</div>
+      <div class="kpi-meta num">{{ summary.utilization_pct }}% of total budget used</div>
+    </article>
+
+    <article class="card card-hover kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Remaining Balance</span>
+        <span class="kpi-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value num {% if summary.remaining_balance < 0 %}kpi-value--danger{% elif summary.remaining_balance > 0 %}kpi-value--success{% endif %}">
+        {{ summary.remaining_balance | inr }}
+      </div>
+      <div class="kpi-meta">Total Budget &minus; Total Expenses</div>
+    </article>
+
+    <article class="card card-hover kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Number of Trips</span>
+        <span class="kpi-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </span>
+      </div>
+      <div class="kpi-value num">{{ summary.trip_count }}</div>
+      <div class="kpi-meta"><a href="{{ url_for('manage_trips') }}" style="color: var(--sky-dark); font-weight: 600;">View &amp; manage trips &rarr;</a></div>
+    </article>
+  </section>
+
+  <!-- Overall Budget Utilization Bar -->
+  <section class="card" style="margin-bottom: 1.35rem;">
+    <div class="card-header" style="margin-bottom: 0.75rem;">
+      <h2 class="card-title">Overall Budget Utilization</h2>
+      <span class="badge {% if summary.is_over_budget %}badge-danger{% elif summary.is_near_limit %}badge-warning{% else %}badge-sky{% endif %} num">
+        {{ summary.utilization_pct }}% Used
+      </span>
+    </div>
+    <div class="progress-wrap" role="progressbar" aria-valuenow="{{ summary.bar_width_pct }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-fill {% if summary.is_over_budget %}progress-fill--danger{% elif summary.is_near_limit %}progress-fill--warning{% endif %}"
+           style="width: {{ summary.bar_width_pct }}%;"></div>
+    </div>
+    <div style="display: flex; justify-content: space-between; margin-top: 0.6rem; font-size: 0.85rem; color: var(--text-muted);">
+      <span class="num">Spent: <strong>{{ summary.total_expenses | inr }}</strong></span>
+      <span class="num">Budget: <strong>{{ summary.total_budget | inr }}</strong></span>
+    </div>
+  </section>
+
+  <!-- Category Breakdown + CSS Donut Chart & Trip Budgets -->
+  <div class="dashboard-grid">
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Expense Breakdown by Category</h2>
+        <span class="badge badge-navy num">Total: {{ summary.total_expenses | inr }}</span>
+      </div>
+
+      <div class="donut-layout">
+        <div class="donut-chart" style="background: {{ summary.conic_gradient }};" aria-label="Expense category donut chart">
+          <div class="donut-hole">
+            <small>Total Spent</small>
+            <strong class="num">{{ summary.total_expenses | inr }}</strong>
+          </div>
+        </div>
+
+        <div class="category-list">
+          {% for item in summary.category_breakdown %}
+            <div class="category-row">
+              <div class="category-row-top">
+                <span class="category-name">
+                  <span class="cat-dot" style="background: {{ item.color }};"></span>
+                  <span class="cat-icon-chip">{{ category_icon(item.category, 15) }}</span>
+                  {{ item.category }}
+                </span>
+                <span class="num" style="font-weight: 700; color: var(--navy);">
+                  {{ item.amount | inr }} <span style="color: var(--text-light); font-weight: 500;">({{ item.percentage }}%)</span>
+                </span>
+              </div>
+              <div class="category-bar-track">
+                <div class="category-bar-fill" style="width: {{ item.percentage }}%; background: {{ item.color }};"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Trip Budgets &amp; Status</h2>
+        <a href="{{ url_for('manage_trips') }}" class="btn btn-outline btn-sm">All Trips</a>
+      </div>
+
+      {% if summary.trips %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          {% for trip in summary.trips[:5] %}
+            <div style="padding: 0.85rem; border-radius: var(--radius-md); background: var(--surface-alt); border: 1px solid var(--border);">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.45rem;">
+                <div>
+                  <a href="{{ url_for('trip_detail', trip_id=trip.id) }}" style="font-weight: 700; color: var(--navy);">{{ trip.name }}</a>
+                  <div style="font-size: 0.8rem; color: var(--text-light);">{{ trip.destination }}</div>
+                </div>
+                {% if trip.is_over_budget %}
+                  <span class="badge badge-danger">Over Budget</span>
+                {% elif trip.is_near_limit %}
+                  <span class="badge badge-warning num">{{ trip.utilization_pct }}%</span>
+                {% else %}
+                  <span class="badge badge-success num">{{ trip.utilization_pct }}%</span>
+                {% endif %}
+              </div>
+              <div class="progress-wrap progress-wrap--sm">
+                <div class="progress-fill {% if trip.is_over_budget %}progress-fill--danger{% elif trip.is_near_limit %}progress-fill--warning{% endif %}"
+                     style="width: {{ trip.bar_width_pct }}%;"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-top: 0.45rem; font-size: 0.8rem; color: var(--text-muted);" class="num">
+                <span>Spent: {{ trip.total_spent | inr }}</span>
+                <span>Left: <strong class="{% if trip.remaining_balance < 0 %}kpi-value--danger{% endif %}">{{ trip.remaining_balance | inr }}</strong></span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding: 1.5rem 0.5rem;">
+          <p>No trips created yet. Start by creating a trip or adding your first travel expense.</p>
+          <a href="{{ url_for('manage_trips') }}" class="btn btn-navy btn-sm">Create a Trip</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Recent Expenses -->
+  <section class="card" style="margin-top: 1.35rem;">
+    <div class="card-header">
+      <h2 class="card-title">Recent Travel Expenses</h2>
+      <a href="{{ url_for('view_expenses') }}" class="btn btn-outline btn-sm">View All Expenses</a>
+    </div>
+
+    {% if summary.recent_expenses %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Trip Name</th>
+              <th>Destination</th>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Payment</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exp in summary.recent_expenses %}
+              <tr>
+                <td><a href="{{ url_for('trip_detail', trip_id=exp.trip_id) }}" style="font-weight: 700; color: var(--navy);">{{ exp.trip_name }}</a></td>
+                <td>{{ exp.destination }}</td>
+                <td class="num">{{ exp.travel_date }}</td>
+                <td>
+                  <span class="badge badge-sky">{{ category_icon(exp.category, 14) }} {{ exp.category }}</span>
+                </td>
+                <td>{{ exp.description or '—' }}</td>
+                <td class="amount-cell num">{{ exp.amount | inr }}</td>
+                <td><span class="badge badge-navy">{{ payment_icon(exp.payment_method, 13) }} {{ exp.payment_method }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </div>
+        <h3>No expenses recorded yet</h3>
+        <p>Add your first travel expense or load sample trips to explore charts and budget alerts.</p>
+        <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+          <a href="{{ url_for('add_expense') }}" class="btn btn-primary">Add First Expense</a>
+          <form method="post" action="{{ url_for('seed_demo') }}">
+            <input type="hidden" name="next" value="{{ url_for('dashboard') }}">
+            <button type="submit" class="btn btn-outline">Load Sample Data</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

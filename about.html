@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}About — TRAVEL EXPENSE CALCULATOR{% endblock %}
+
+{% block content %}
+<div class="container form-layout">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">About Travel Expense Calculator</h1>
+      <p class="page-subtitle">&ldquo;Plan Your Journey, Track Your Expenses, Travel Smart.&rdquo;</p>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+    <section class="card">
+      <h2 class="card-title" style="margin-bottom: 0.75rem;">Application Overview</h2>
+      <p style="margin: 0; color: var(--text-muted);">
+        <strong>TRAVEL EXPENSE CALCULATOR</strong> is a responsive full-stack web application designed to help travelers
+        plan budgets across multiple trips, log daily expenses in Indian Rupees (&#8377;), analyze category spending,
+        and prevent budget overruns before they happen.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" style="margin-bottom: 0.75rem;">Core Features &amp; Budget Formula</h2>
+      <ul style="margin: 0; padding-left: 1.25rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.5rem;">
+        <li><strong>Trip &amp; Budget Management:</strong> Create trips with destinations, start/end dates, and custom budgets.</li>
+        <li><strong>Automatic Calculations:</strong> Remaining Balance = Total Budget &minus; Total Expenses, with live utilization progress bars and overspend warnings.</li>
+        <li><strong>6 Expense Categories:</strong> Transportation, Accommodation, Food, Shopping, Entertainment, and Other Expenses.</li>
+        <li><strong>Search, Filter &amp; Sort:</strong> Quickly locate expenses by keyword, category, trip, date, or amount, and edit or delete entries anytime.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" style="margin-bottom: 0.75rem;">Technology Stack</h2>
+      <div class="trip-metrics" style="grid-template-columns: repeat(2, 1fr);">
+        <div>
+          <span class="trip-metric-label">Backend &amp; Templating</span>
+          <span class="trip-metric-val">Python Flask &amp; Jinja2</span>
+        </div>
+        <div>
+          <span class="trip-metric-label">Database</span>
+          <span class="trip-metric-val">SQLite3 (Relational Schema)</span>
+        </div>
+        <div>
+          <span class="trip-metric-label">Frontend</span>
+          <span class="trip-metric-val">HTML5 &amp; Responsive CSS3</span>
+        </div>
+        <div>
+          <span class="trip-metric-label">Charts &amp; Icons</span>
+          <span class="trip-metric-val">Pure CSS Charts &amp; Inline SVG</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

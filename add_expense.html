@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Add Travel Expense — TRAVEL EXPENSE CALCULATOR{% endblock %}
+
+{% block content %}
+<div class="container form-layout">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Add Travel Expense</h1>
+      <p class="page-subtitle">Record a new journey expense and link it to your trip budget.</p>
+    </div>
+    <div class="header-actions">
+      <a href="{{ url_for('view_expenses') }}" class="btn btn-outline">View Expenses</a>
+    </div>
+  </div>
+
+  <section class="card">
+    <form method="post" action="{{ url_for('add_expense') }}">
+      {% include "_expense_form_fields.html" %}
+      <div class="form-actions">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save Expense</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Edit Expense — TRAVEL EXPENSE CALCULATOR{% endblock %}
+
+{% block content %}
+<div class="container form-layout">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Edit Travel Expense</h1>
+      <p class="page-subtitle">Update details for expense #{{ expense.id }}.</p>
+    </div>
+    <div class="header-actions">
+      <a href="{{ url_for('view_expenses') }}" class="btn btn-outline">&larr; Back to Expenses</a>
+    </div>
+  </div>
+
+  <section class="card">
+    <form method="post" action="{{ url_for('edit_expense', expense_id=expense.id) }}">
+      {% include "_expense_form_fields.html" %}
+      <div class="form-actions">
+        <a href="{{ url_for('view_expenses') }}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Update Expense</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

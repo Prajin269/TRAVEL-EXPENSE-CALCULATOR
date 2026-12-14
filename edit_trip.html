@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Edit Trip — TRAVEL EXPENSE CALCULATOR{% endblock %}
+
+{% block content %}
+<div class="container form-layout">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Edit Trip &amp; Budget</h1>
+      <p class="page-subtitle">Update trip details, travel dates, or budget for {{ trip.name }}.</p>
+    </div>
+    <div class="header-actions">
+      <a href="{{ url_for('trip_detail', trip_id=trip.id) }}" class="btn btn-outline">&larr; Back to Trip</a>
+    </div>
+  </div>
+
+  <section class="card">
+    <form method="post" action="{{ url_for('edit_trip', trip_id=trip.id) }}" style="display: flex; flex-direction: column; gap: 1rem;">
+      {% include "_trip_form_fields.html" %}
+      <div class="form-actions">
+        <a href="{{ url_for('trip_detail', trip_id=trip.id) }}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Update Trip</button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

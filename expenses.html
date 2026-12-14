@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% from "_icons.html" import category_icon, payment_icon %}
+{% block title %}View Expenses — TRAVEL EXPENSE CALCULATOR{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Travel Expenses</h1>
+      <p class="page-subtitle">Search, filter, sort, edit, or delete any saved expense record.</p>
+    </div>
+    <div class="header-actions">
+      <span class="badge badge-navy num" style="padding: 0.45rem 0.9rem; font-size: 0.88rem;">
+        {{ expenses | length }} item(s) &bull; Total: {{ filtered_total | inr }}
+      </span>
+      <a href="{{ url_for('add_expense') }}" class="btn btn-primary">+ Add Expense</a>
+    </div>
+  </div>
+
+  <!-- Search, Filter, and Sort Bar -->
+  <section class="card" style="margin-bottom: 1.25rem;">
+    <form method="get" action="{{ url_for('view_expenses') }}" class="filter-bar">
+      <div class="form-group">
+        <label class="form-label" for="q">Search Expenses</label>
+        <input class="form-control" type="search" id="q" name="q" value="{{ search }}"
+               placeholder="Search trip, destination, description...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="category">Filter by Category</label>
+        <select class="form-control" id="category" name="category">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="trip_id">Filter by Trip</label>
+        <select class="form-control" id="trip_id" name="trip_id">
+          <option value="">All Trips</option>
+          {% for t in trips %}
+            <option value="{{ t.id }}" {% if selected_trip_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="sort">Sort By</label>
+        <select class="form-control" id="sort" name="sort">
+          <option value="date_desc" {% if selected_sort == 'date_desc' %}selected{% endif %}>Date: Newest First</option>
+          <option value="date_asc" {% if selected_sort == 'date_asc' %}selected{% endif %}>Date: Oldest First</option>
+          <option value="amount_desc" {% if selected_sort == 'amount_desc' %}selected{% endif %}>Amount: Highest First</option>
+          <option value="amount_asc" {% if selected_sort == 'amount_asc' %}selected{% endif %}>Amount: Lowest First</option>
+        </select>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="submit" class="btn btn-navy">Apply</button>
+        {% if search or selected_category or selected_trip_id or selected_sort != 'date_desc' %}
+          <a href="{{ url_for('view_expenses') }}" class="btn btn-outline">Reset</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <!-- Expenses Table -->
+  <section class="card" style="padding: 0; overflow: hidden;">
+    {% if expenses %}
+      <div class="table-wrap" style="border: none; border-radius: 0;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Trip Name</th>
+              <th>Destination</th>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Payment Method</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exp in expenses %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('trip_detail', trip_id=exp.trip_id) }}" style="font-weight: 700; color: var(--navy);">
+                    {{ exp.trip_name }}
+                  </a>
+                </td>
+                <td>{{ exp.destination }}</td>
+                <td class="num" style="white-space: nowrap;">{{ exp.travel_date }}</td>
+                <td>
+                  <span class="badge badge-sky">{{ category_icon(exp.category, 14) }} {{ exp.category }}</span>
+                </td>
+                <td>{{ exp.description or '—' }}</td>
+                <td class="amount-cell num">{{ exp.amount | inr }}</td>
+                <td>
+                  <span class="badge badge-navy">{{ payment_icon(exp.payment_method, 13) }} {{ exp.payment_method }}</span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <a href="{{ url_for('edit_expense', expense_id=exp.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                    <form method="post" action="{{ url_for('delete_expense', expense_id=exp.id) }}"
+                          onsubmit="return confirm('Delete this expense of {{ exp.amount | inr }}?');">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <h3>No matching expenses found</h3>
+        <p>Try adjusting your search or filter criteria, or add a new travel expense.</p>
+        <div style="display: flex; justify-content: center; gap: 0.75rem;">
+          {% if search or selected_category or selected_trip_id %}
+            <a href="{{ url_for('view_expenses') }}" class="btn btn-outline">Clear Filters</a>
+          {% endif %}
+          <a href="{{ url_for('add_expense') }}" class="btn btn-primary">+ Add Expense</a>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
